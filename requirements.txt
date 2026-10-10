@@ -1,0 +1,8 @@
+# Versions this project was developed and tested against (Python 3.9).
+# Looser pins usually work; these are the ones known to run end to end.
+tensorflow==2.20.0
+numpy==2.0.2
+pandas==2.3.3
+scikit-learn==1.6.1
+matplotlib==3.9.4
+wfdb==4.3.0

@@ -1,0 +1,32 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+*.egg-info/
+
+# --- Dataset (download separately, see README) ---
+ptb-xl*/
+records100/
+records500/
+*.dat
+*.hea
+ptbxl_database.csv
+scp_statements.csv
+
+# --- Generated artifacts ---
+# The one committed checkpoint is whitelisted below.
+*.keras
+*.h5
+*.tflite
+!models/model_4_1000_users_tr.keras
+beat_cache/
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+.DS_Store
+desktop.ini
