@@ -114,6 +114,10 @@ More training identities clearly help, with most of the gain arriving by a few
 hundred users. **These numbers were measured under the older evaluation
 protocol** and are not directly comparable to the 93.98% above — see below.
 
+These runs were trained on a university SLURM cluster inside a Podman container
+with an NVIDIA RTX 6000; the batch scripts and container definition are in
+[`archive/stage4_scaling_sweep/remote_gpu/`](archive/stage4_scaling_sweep/remote_gpu/).
+
 ---
 
 ## A note on evaluation
@@ -162,6 +166,7 @@ archive/
   stage2_triplet/           triplet loss, augmentation
   stage3_peak_centered/     R-peak centred beats, z-score normalisation
   stage4_scaling_sweep/     the 10 -> 2000 user study
+    remote_gpu/             SLURM + Podman scripts used to train it on a GPU node
 docs/
   PROGRESSION.md            what changed at each stage and why
 ```

@@ -22,6 +22,11 @@ to run.
 used the same verification script, which is why stage 4 has no verify file of
 its own. It is also the ancestor of the current `src/evaluate.py`.
 
+**`stage4_scaling_sweep/remote_gpu/`** holds the SLURM batch scripts, Podman
+container definition and cluster setup scripts used to train the scaling study
+on a university GPU node. See its
+[README](stage4_scaling_sweep/remote_gpu/README.md).
+
 **Stage 4's accuracy is not comparable to stage 5's.** It was measured before
 the evaluation protocol was fixed, with test identities overlapping the training
 set and a hard-coded decision threshold. See the stage 5 section of

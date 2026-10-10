@@ -122,6 +122,15 @@ rejection (65.75%) because the network memorises ten people instead of learning
 what makes people different. Most of the gain arrives by a few hundred users.
 
 Training curves for every point are in [`results/sweep/`](../results/sweep/).
+They are the exact images used on the research slides these numbers come from,
+so each curve and its accuracy figure are guaranteed to be the same run.
+
+### Running it
+
+At 357,770 triplets the 2000-user run was impractical on CPU, so the sweep was
+trained on a university SLURM cluster inside a Podman container on an NVIDIA
+RTX 6000. The batch scripts, container definition and cluster setup are in
+[`archive/stage4_scaling_sweep/remote_gpu/`](../archive/stage4_scaling_sweep/remote_gpu/).
 
 ---
 
