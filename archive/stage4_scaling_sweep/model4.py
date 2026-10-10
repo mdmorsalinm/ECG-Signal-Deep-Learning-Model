@@ -164,7 +164,7 @@ history = model.fit(
 # MODIFIED: Save dynamically based on NUM_USERS
 model_filename = f'model_4_{NUM_USERS}_users_tr.keras'
 base_net.save(model_filename)
-print(f"✅ Saved Normalized Model 4 as '{model_filename}'")
+print(f"Saved Normalized Model 4 as '{model_filename}'")
 
 # --- GRAPHING CODE ---
 
@@ -191,5 +191,5 @@ plt.legend()
 # MODIFIED: Output graph name dynamically
 graph_filename = f'model_4_{NUM_USERS}_users_training_graphs.png'
 plt.savefig(graph_filename)
-print(f"✅ Graphs saved as '{graph_filename}'!")
+print(f"Graphs saved as '{graph_filename}'!")
 plt.show()

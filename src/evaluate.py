@@ -199,17 +199,17 @@ print("==========================================")
 print(f"Total Scans Performed: {total_scans}\n")
 
 print(f"GENUINE USER TESTS (Should Unlock):")
-print(f"  ✅ Correct Accepts: {correct_accepts}")
-print(f"  ❌ False Rejects:   {false_rejects}")
+print(f"  Correct Accepts: {correct_accepts}")
+print(f"  False Rejects:   {false_rejects}")
 print(f"  Accuracy: {genuine_acc:.2f}%\n")
 
 print(f"IMPOSTER TESTS (Should Lock):")
-print(f"  ✅ Correct Rejects: {correct_rejects}")
-print(f"  ❌ False Accepts:   {false_accepts}")
+print(f"  Correct Rejects: {correct_rejects}")
+print(f"  False Accepts:   {false_accepts}")
 print(f"  Accuracy: {imposter_acc:.2f}%\n")
 
 print(f"  Failure-to-acquire (no usable heartbeat): {failed_to_acquire}")
 
 print("------------------------------------------")
-print(f"🏆 OVERALL SYSTEM ACCURACY: {overall_acc:.2f}%")
+print(f"OVERALL SYSTEM ACCURACY: {overall_acc:.2f}%")
 print("==========================================")

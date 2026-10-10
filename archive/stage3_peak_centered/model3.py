@@ -164,7 +164,7 @@ history = model.fit(
 )
 
 base_net.save('model_3_v7.keras')
-print("✅ Saved Normalized Model (V7)")
+print("Saved Normalized Model (V7)")
 
 # --- GRAPHING CODE ---
 

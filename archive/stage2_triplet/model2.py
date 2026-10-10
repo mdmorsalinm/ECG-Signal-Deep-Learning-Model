@@ -180,7 +180,7 @@ history = model.fit(
 
 # Avoid folder errors by saving to root directory
 base_network.save('model_2_v5.keras')
-print("✅ Saved Model 2 (V5)!")
+print("Saved Model 2 (V5)!")
 
 # --- GRAPHING CODE ---
 
