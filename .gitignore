@@ -16,11 +16,13 @@ ptbxl_database.csv
 scp_statements.csv
 
 # --- Generated artifacts ---
-# The one committed checkpoint is whitelisted below.
+# The two committed checkpoints are whitelisted below: the 90-sample model the
+# src/ pipeline produces, and the 60-sample R-centred one experiments/ uses.
 *.keras
 *.h5
 *.tflite
 !models/model_4_1000_users_tr.keras
+!models/model_4_1000_users_rcentred.keras
 beat_cache/
 
 # --- IDE / OS ---

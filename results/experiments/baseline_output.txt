@@ -1,0 +1,31 @@
+Loading database ...
+Testing on 300 people the model has never seen
+Running 400 same-person and 400 different-person comparisons ...
+  100/400
+  200/400
+  300/400
+  400/400
+
+400 same-person and 400 different-person comparisons  (skipped 0)
+======================================================================================
+  DOES THE NETWORK ACTUALLY HELP?
+  Same people, same recordings - only the way of comparing them changes
+======================================================================================
+how two recordings are compared      wrong   same person   different  separation
+--------------------------------------------------------------------------------------
+Network embedding                    10.2%         0.544       1.378        3.07
+Raw, averaged                        18.0%         0.296       0.628        1.45
+Raw, closest pair                    17.8%         0.279       0.571        1.36
+Raw, aligned first                   17.8%         0.258       0.589        1.50
+Raw, correlation                     17.8%         0.042       0.141        0.86
+======================================================================================
+  wrong       how often it gets it wrong, at the setting where letting a
+              stranger in and locking the real person out happen equally
+              often. Lower is better.
+  same person average distance between two recordings of one person.
+  different   average distance between recordings of two different people.
+  separation  how far those two averages sit apart, measured in spreads.
+              Each row uses its own distance scale, so the two averages
+              above cannot be compared across rows - this can. Higher is
+              better, and it should track the 'wrong' column.
+======================================================================================

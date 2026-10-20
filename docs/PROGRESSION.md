@@ -188,7 +188,8 @@ presenting more beats simply got more attempts.
 
 ### Also changed in training
 
-- **Record-level train/test split.** Windows overlap by 40 samples, so splitting
+- **Record-level train/test split.** The window is 90 samples wide but steps 50
+  at a time, so consecutive beats share 14.2 samples on average and splitting
   individual beats put near-identical signals on both sides. After the fix,
   validation loss is flat from epoch 1 — the model's real behaviour, previously
   hidden.
@@ -207,3 +208,120 @@ noise of stage 5. The rewrite did not improve the model; it made the number
 real.
 
 ![Stage 5 training](../results/stages/stage5_current_1000users_training.png)
+
+---
+
+## Stage 6 — Removing the beat overlap (October 2026)
+
+Stage 5 noted in passing that the sliding window overlaps. This stage took that
+seriously and tried to fix it.
+
+The window is 90 samples wide and steps 50 samples at a time. Because the step
+is shorter than the window, consecutive beats share part of the same signal —
+14.2 samples on average, measured rather than assumed. (The figure quoted
+earlier in this document was 40; that was wrong, and correcting it is part of
+why this stage happened.)
+
+Two things seemed to follow from the overlap, which is what made it worth
+chasing:
+
+- A beat-level train/test split leaks, because neighbouring beats share signal.
+  Stage 5 had already worked around this by splitting at the recording level.
+- A window that starts wherever the stride happens to put it does not start at
+  a consistent point in the cardiac cycle, so two beats from the same person
+  need not line up with each other at all.
+
+### What replaced it
+
+Find each R peak, take a fixed window around it: 20 samples before, 40 after.
+Every beat is 60 samples, each beat comes from exactly one heartbeat, and the
+R peak always lands at index 20.
+
+Getting the peaks right took two fixes, both of which were measured:
+
+- **`distance=50` in `find_peaks`.** Without it, a tall T wave gets counted as a
+  second beat. Across 150 checked recordings this affected 14% of them; with the
+  constraint, 0%.
+- **Polarity normalisation.** In leads where the QRS complex points downward,
+  the peak search finds T waves instead. Flipping those recordings first fixes
+  it.
+
+Two things that were tried and did not help: band-pass filtering before peak
+detection changed the results not at all, and Pan–Tompkins detection was worse
+here than plain `find_peaks` with `distance=50`.
+
+The extraction itself clearly works. Under the original window, two beats from
+the same person could sit further apart than beats from two different people:
+
+![Original sliding window](../results/experiments/beats_original_90_samples.png)
+
+Under R-centring they line up:
+
+![R-centred extraction](../results/experiments/beats_60_samples.png)
+
+### It did not improve accuracy
+
+| Beat extraction | Window | Mean overlap | Triplets | No usable beat | Overall |
+|---|---|---|---|---|---|
+| sliding, stride 50 (**original**) | 90 | 14.2 | 8000·√N | 15 | **93.98%** |
+| sliding, stride 90 | 90 | 0 | 8000·√N | 106 | 91.20% |
+| 6-step R-centred | 90 | partial | 8000·√N | 65 | 91.16% |
+| midpoints, stretched | 90 (warped) | 0 | 8000·√N | 0 | 89.40% |
+| midpoints, stretched | 90 (warped) | 0 | 2000·√N | 0 | 89.55% |
+| R-centred, 20 / 70 | 90 | 12.1 | 8000·√N | 0 | 91.75% |
+| R-centred, 20 / 40 | 60 | 0.6 | 8000·√N | 0 | 91.05% |
+| R-centred, 20 / 40 | 60 | 0.6 | 2000·√N | 0 | 89.80% |
+| R-centred, 20 / 40, margin 2.0 | 60 | 0.6 | 2000·√N | 0 | 89.20% |
+
+Every variant that removed the overlap cost 2–3 points. Note the
+`sliding, stride 90` row in particular: that is the original pipeline with one
+number changed, which isolates the overlap as the only variable. It still lost
+2.8 points.
+
+The best current explanation is that the overlap was doing two jobs. It was
+duplicating signal, which is a flaw — but because each window began at an
+arbitrary point in the cardiac cycle, it was also presenting the same beat at
+many different alignments, which is exactly what shift augmentation does.
+R-centring removes the duplication and the augmentation together, and nothing
+replaced the second one.
+
+That is a hypothesis, not a finding. The test is to widen the existing
+`augment()` jitter from ±2 to ±5 samples on the R-centred configuration and see
+whether the gap closes. It has not been run.
+
+### Two things checked along the way
+
+**Does the network earn its place?** The beats are already z-scored, so it is
+fair to ask whether comparing the waveforms directly would do just as well.
+`experiments/compare_raw_vs_network.py` runs the same 400 trials on the same
+300 unseen people and only changes how two recordings get compared:
+
+| How two recordings are compared | Gets it wrong |
+|---|---|
+| **Network embedding** | **10.2%** |
+| Raw, averaged | 18.0% |
+| Raw, closest pair | 17.8% |
+| Raw, aligned first | 17.8% |
+| Raw, correlation | 17.8% |
+
+The last three are classical template matching with alignment, which is the
+comparison that matters — an earlier version of this test skipped the alignment
+and made the raw methods look far worse than they are. Even done fairly, the
+network roughly halves the error.
+
+**Where does the threshold come from?** It is not a constant and it is not
+learned. The audit collects every trial's distance, then places the cut-off
+where the false-accept and false-reject rates cross.
+
+![Choosing the threshold](../results/experiments/threshold_explained.png)
+
+Because it is derived per run from that run's own scores, threshold values are
+not comparable between runs. EER is.
+
+### Where this leaves things
+
+`src/` still holds the stage-5 pipeline, because it is still the best measured
+result. The R-centred work lives in `experiments/`, with its own model file —
+the network is fully convolutional, so Keras will silently load 90-sample
+weights into a 60-sample model and produce quietly wrong numbers if the two are
+not kept apart.
